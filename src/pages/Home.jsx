@@ -2,32 +2,39 @@ import { useEffect, useState } from "react";
 import MovieCard from "../components/MovieCard";
 import SearchBar from "../components/SearchBar";
 
-import {
-  fetchPopularMovies,
-  searchMovies,
-} from "../services/api";
-
 const Home = () => {
   const [movies, setMovies] = useState([]);
   const [search, setSearch] = useState("");
 
   useEffect(() => {
-    loadPopularMovies();
+    loadMovies();
   }, []);
 
-  const loadPopularMovies = async () => {
-    const data = await fetchPopularMovies();
-    setMovies(data.results);
+  const loadMovies = async () => {
+    try {
+      const res = await fetch(
+        "https://week11-mission-backend-repo.onrender.com/posts"
+      );
+
+      const data = await res.json();
+
+      setMovies(data);
+    } catch (error) {
+      console.log(error);
+    }
   };
 
   const handleSearch = async (e) => {
     e.preventDefault();
 
     if (search.trim()) {
-      const data = await searchMovies(search);
-      setMovies(data.results);
+      const filteredMovies = movies.filter((movie) =>
+        movie.title.toLowerCase().includes(search.toLowerCase())
+      );
+
+      setMovies(filteredMovies);
     } else {
-      loadPopularMovies();
+      loadMovies();
     }
   };
 
@@ -44,8 +51,15 @@ const Home = () => {
       </header>
 
       <div className="movie-container">
-        {movies?.map((movie) => (
-          <MovieCard key={movie.id} movie={movie} />
+        {movies.map((movie) => (
+          <MovieCard
+            key={movie._id}
+            movie={{
+              title: movie.title,
+              overview: movie.content,
+              poster: movie.poster,
+            }}
+          />
         ))}
       </div>
     </div>
